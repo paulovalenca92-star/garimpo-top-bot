@@ -202,12 +202,24 @@ def collect():
     return offers
 
 # ---------- Telegram ----------
+def parse_price(texto):
+    limpo = re.sub(r"[^0-9,.]", "", texto or "")
+    if not limpo:
+        return None
+    try:
+        return float(limpo.replace(".", "").replace(",", "."))
+    except ValueError:
+        return None
+
 def format_msg(offer, link):
     linhas = [f"🔥 <b>{html.escape(offer.title)}</b>"]
     if offer.store:
         linhas.append(f"🛒 {html.escape(offer.store)}")
     if offer.old_price and offer.price:
         linhas.append(f"De <s>{html.escape(offer.old_price)}</s> por <b>{html.escape(offer.price)}</b>")
+        antes, agora = parse_price(offer.old_price), parse_price(offer.price)
+        if antes and agora and antes > agora:
+            linhas.append(f"📉 <b>{round((1 - agora / antes) * 100)}% OFF</b>")
     elif offer.price:
         linhas.append(f"💰 <b>{html.escape(offer.price)}</b>")
     if offer.coupon:
