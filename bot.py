@@ -224,7 +224,7 @@ def format_msg(offer, link):
         linhas.append(f"💰 <b>{html.escape(offer.price)}</b>")
     if offer.coupon:
         linhas.append(f"🎟️ Cupom: <code>{html.escape(offer.coupon)}</code>")
-    linhas.append("⚠️ Preço e disponibilidade podem mudar a qualquer momento.")
+    linhas.append("⚠️ Preço e cupom podem mudar ou expirar a qualquer momento — achou bom, garante logo.")
     return "\n".join(linhas)
 
 def send_telegram(offer, link):
