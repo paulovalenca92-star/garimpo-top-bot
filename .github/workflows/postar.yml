@@ -1,7 +1,7 @@
 name: Garimpo Top - postar oferta
 on:
   schedule:
-    - cron: "17,47 * * * *"
+    - cron: "2,14,26,38,50 9-23,0-6 * * *"
   workflow_dispatch: {}
 permissions:
   contents: write
@@ -21,7 +21,8 @@ jobs:
           AMAZON_TAG: ${{ secrets.AMAZON_TAG }}
           SHOPEE_APP_ID: ${{ secrets.SHOPEE_APP_ID }}
           SHOPEE_SECRET: ${{ secrets.SHOPEE_SECRET }}
-          MAX_POSTS_PER_DAY: "20"
+          MAX_POSTS_PER_DAY: "110"
+          TIMEZONE: "America/Fortaleza"
         run: python3 bot.py --once
       - name: Guardar historico
         run: |
