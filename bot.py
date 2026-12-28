@@ -47,7 +47,7 @@ load_env()
 CFG = lambda k, d="": os.getenv(k, d).strip()
 MAX_DAY = int(CFG("MAX_POSTS_PER_DAY", "20") or 20)
 INTERVAL_MIN = int(CFG("POST_INTERVAL_MINUTES", "45") or 45)
-DEDUPE_DAYS = int(CFG("DEDUPE_DAYS", "7") or 7)
+LOOP_POSTS = int(CFG("LOOP_POSTS", "0") or 0); DEDUPE_DAYS = int(CFG("DEDUPE_DAYS", "7") or 7)
 DB_PATH = BASE / CFG("DB_PATH", "historico.db")
 
 @dataclass
@@ -290,17 +290,17 @@ def main():
     ap.add_argument("--loop", action="store_true", help="roda 24h, espaçando as postagens")
     ap.add_argument("--dry-run", action="store_true", help="só mostra, não envia")
     ap.add_argument("--chat-id", action="store_true", help="lista os CHAT_ID recentes do bot")
-    args = ap.parse_args()
+    args = ap.parse_args(); posted = 0  # postagens desta sessao --loop
     if args.chat_id:
         show_chat_ids(); return
     if args.loop and not args.dry_run:
-        print(f"Rodando 24h: até {MAX_DAY}/dia, 1 a cada {INTERVAL_MIN} min. Ctrl+C para parar.")
+        print(f"Rodando em loop, limite da sessao LOOP_POSTS={LOOP_POSTS} (0=sem limite): até {MAX_DAY}/dia, 1 a cada {INTERVAL_MIN} min. Ctrl+C para parar.")
         while True:
             try:
-                post_one()
+                posted += 1 if post_one() else 0
             except Exception as e:
                 print(f"[erro geral] {e}", file=sys.stderr)
-            time.sleep(INTERVAL_MIN * 60)
+            (print(f"Sessao concluida: {posted} postagens (LOOP_POSTS={LOOP_POSTS}). Encerrando para salvar o historico."), sys.exit(0)) if LOOP_POSTS and posted >= LOOP_POSTS else time.sleep(INTERVAL_MIN * 60)
     else:
         post_one(dry_run=args.dry_run)
 
