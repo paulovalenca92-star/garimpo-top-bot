@@ -1,20 +1,21 @@
 name: Garimpo Top - postar oferta
 on:
   schedule:
-    - cron: "2,14,26,38,50 9-23,0-6 * * *"
+    - cron: "2 9,14,19,0,5 * * *"
   workflow_dispatch: {}
 permissions:
   contents: write
-concurrency: garimpo-top
+concurrency: {group: garimpo-top, cancel-in-progress: false}
 jobs:
   postar:
     runs-on: ubuntu-latest
+    timeout-minutes: 330
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Postar 1 oferta
+      - name: Postar em loop longo (25 ofertas, 1 a cada 12 min)
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -22,8 +23,10 @@ jobs:
           SHOPEE_APP_ID: ${{ secrets.SHOPEE_APP_ID }}
           SHOPEE_SECRET: ${{ secrets.SHOPEE_SECRET }}
           MAX_POSTS_PER_DAY: "110"
+          POST_INTERVAL_MINUTES: "12"
+          LOOP_POSTS: "25"
           TIMEZONE: "America/Fortaleza"
-        run: python3 bot.py --once
+        run: python3 bot.py --loop
       - name: Guardar historico
         run: |
           git config user.name "garimpo-bot"
