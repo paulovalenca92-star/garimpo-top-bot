@@ -143,7 +143,7 @@ def convert(offer):
 # ---------- fontes ----------
 def from_queue():
     offers = []
-    for name in ("ofertas.csv", "ofertas.json"):
+    for name in ("ofertas.csv", "reserva-verificada-2026-12-30-0633.csv", "ofertas.json"):
         f = BASE / name
         if not f.exists():
             continue
