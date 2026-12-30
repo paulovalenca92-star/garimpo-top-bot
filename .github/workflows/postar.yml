@@ -9,13 +9,17 @@ concurrency: {group: garimpo-top, cancel-in-progress: false}
 jobs:
   postar:
     runs-on: ubuntu-latest
-    timeout-minutes: 330
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Postar em loop longo (25 ofertas, 1 a cada 12 min)
+      - name: Configurar git (historico por postagem)
+        run: |
+          git config user.name "garimpo-bot"
+          git config user.email "bot@garimpotop.local"
+      - name: Postar em loop (20 ofertas, 1 a cada 12 min, sem repetir em 7 dias)
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -24,12 +28,15 @@ jobs:
           SHOPEE_SECRET: ${{ secrets.SHOPEE_SECRET }}
           MAX_POSTS_PER_DAY: "110"
           POST_INTERVAL_MINUTES: "12"
-          LOOP_POSTS: "25"
+          LOOP_POSTS: "20"
+          SAVE_HISTORY_GIT: "1"
           TIMEZONE: "America/Fortaleza"
-        run: python3 bot.py --loop
+        run: python3 robo.py --loop
       - name: Guardar historico
+        if: always()
         run: |
           git config user.name "garimpo-bot"
           git config user.email "bot@garimpotop.local"
           git add historico.db 2>/dev/null || true
-          git diff --cached --quiet || git commit -m "historico do robo" && git push || true
+          git diff --cached --quiet || git commit -m "historico do robo"
+          git push origin HEAD:main || true
