@@ -65,7 +65,7 @@ def post_one():
             if ja_postado(con, offer):
                 continue
             link = offer.affiliate_url or bot.convert_shopee_link(offer.url) or offer.url
-            if bot.DRY_RUN:
+            if bot.CFG("DRY_RUN") == "1":
                 print("[dry-run]", offer.store, offer.title, link)
                 return True
             try:
