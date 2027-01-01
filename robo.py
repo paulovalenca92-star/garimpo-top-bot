@@ -64,12 +64,12 @@ def post_one():
         for offer in collect():
             if ja_postado(con, offer):
                 continue
-            link = offer.affiliate_url or bot.convert_shopee_link(offer.url) or offer.url
+            link = offer.affiliate_url or bot.convert(offer.url) or offer.url
             if bot.CFG("DRY_RUN") == "1":
                 print("[dry-run]", offer.store, offer.title, link)
                 return True
             try:
-                bot.send_to_telegram(offer, link)
+                bot.send_telegram(offer, link)
             except Exception as e:
                 print(f"[erro] {offer.title}: {e}", file=sys.stderr)
                 continue
