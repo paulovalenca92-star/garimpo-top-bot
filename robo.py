@@ -56,10 +56,10 @@ def collect():
     return out
 
 def post_one():
-    con = bot.init_db()
+    con = bot.db()
     try:
-        if bot.posted_today(con) >= bot.MAX_DAY:
-            print("Limite diario atingido: pausando.")
+        if 4 <= datetime.now(bot.TZ).hour < 6 or bot.posted_today(con) >= bot.MAX_DAY:
+            print("Fora da janela 06:00-03:59 ou limite diario: pausando.")
             raise SystemExit(0)
         for offer in collect():
             if ja_postado(con, offer):
