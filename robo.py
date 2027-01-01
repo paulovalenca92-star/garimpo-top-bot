@@ -36,7 +36,7 @@ def salvar_historico_git():
 
 def collect():
     seen, uniq = set(), []
-    for o in bot.from_queue():
+    for o in [x for x in bot.from_queue() if "magazinevoce" not in (x.url or "") and (x.store or "").lower() != "magalu"]:  # Magalu em espera ate link de afiliado testado abrir o produto
         t = norm(o.title)
         u = (o.url or o.affiliate_url or "").split("?")[0].rstrip("/").lower()
         if t in BLOQUEADOS or t in seen or (u and u in seen):
