@@ -1,7 +1,7 @@
 name: Garimpo Top - postar oferta
 on:
   schedule:
-    - cron: "2 9,14,19,0,5 * * *"
+    - cron: "2 9,13,17,21,1,5 * * *"
   workflow_dispatch: {}
 permissions:
   contents: write
